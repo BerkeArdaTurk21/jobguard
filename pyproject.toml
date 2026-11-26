@@ -1,0 +1,49 @@
+[project]
+name = "jobguard"
+version = "0.1.0"
+description = "Detecting fake job postings with a fine-tuned transformer"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+authors = [{ name = "Berke Arda Türk" }]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "tqdm>=4.66",
+    "torch>=2.5",
+    "transformers>=4.46",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "ipykernel>=6.29"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobguard"]
+
+# GPU build of PyTorch for local training (RTX 4060, CUDA driver 13.x).
+# The deployed Hugging Face Space uses its own CPU-only requirements file.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
