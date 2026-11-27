@@ -1,0 +1,65 @@
+{
+  "model": "distilbert-base-uncased",
+  "settings": {
+    "epochs": 3,
+    "batch_size": 16,
+    "lr": 2e-05,
+    "warmup": 0.1,
+    "max_len": 512,
+    "class_weights": [
+      0.524,
+      10.965
+    ],
+    "seed": 42,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "selected_on": "val_pr_auc",
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5644,
+      "val_pr_auc": 0.6374,
+      "val_best_f1": 0.6279,
+      "minutes": 2.4
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2945,
+      "val_pr_auc": 0.6915,
+      "val_best_f1": 0.6851,
+      "minutes": 2.6
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1341,
+      "val_pr_auc": 0.7128,
+      "val_best_f1": 0.7086,
+      "minutes": 2.6
+    }
+  ],
+  "val": {
+    "n": 2344,
+    "n_fake": 103,
+    "pr_auc": 0.7128,
+    "roc_auc": 0.9378,
+    "chosen": {
+      "threshold": 0.6732,
+      "precision": 0.8611,
+      "recall": 0.6019,
+      "f1": 0.7086
+    },
+    "at_0.5": {
+      "threshold": 0.5,
+      "precision": 0.8267,
+      "recall": 0.6019,
+      "f1": 0.6966
+    }
+  },
+  "val_at_recall_0.85": {
+    "threshold": 0.0009,
+    "precision": 0.1771,
+    "recall": 0.8544,
+    "f1": 0.2933
+  }
+}
