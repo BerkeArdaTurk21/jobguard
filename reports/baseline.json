@@ -1,0 +1,134 @@
+{
+  "model": "tfidf_logreg",
+  "selected_on": "val_pr_auc",
+  "best": {
+    "C": 1.0,
+    "ngram_max": 2
+  },
+  "val": {
+    "n": 2344,
+    "n_fake": 103,
+    "pr_auc": 0.6757,
+    "roc_auc": 0.9488,
+    "chosen": {
+      "threshold": 0.6248,
+      "precision": 0.7209,
+      "recall": 0.6019,
+      "f1": 0.6561
+    },
+    "at_0.5": {
+      "threshold": 0.5,
+      "precision": 0.5583,
+      "recall": 0.6505,
+      "f1": 0.6009
+    }
+  },
+  "val_at_recall_0.85": {
+    "threshold": 0.2434,
+    "precision": 0.2195,
+    "recall": 0.8544,
+    "f1": 0.3492
+  },
+  "grid": [
+    {
+      "C": 0.3,
+      "ngram_max": 1,
+      "seconds": 2.5,
+      "val_pr_auc": 0.6697,
+      "val_best_f1": 0.6289
+    },
+    {
+      "C": 0.3,
+      "ngram_max": 2,
+      "seconds": 6.6,
+      "val_pr_auc": 0.672,
+      "val_best_f1": 0.6218
+    },
+    {
+      "C": 1.0,
+      "ngram_max": 1,
+      "seconds": 2.5,
+      "val_pr_auc": 0.6711,
+      "val_best_f1": 0.6303
+    },
+    {
+      "C": 1.0,
+      "ngram_max": 2,
+      "seconds": 6.9,
+      "val_pr_auc": 0.6757,
+      "val_best_f1": 0.6561
+    },
+    {
+      "C": 3.0,
+      "ngram_max": 1,
+      "seconds": 2.6,
+      "val_pr_auc": 0.6598,
+      "val_best_f1": 0.6462
+    },
+    {
+      "C": 3.0,
+      "ngram_max": 2,
+      "seconds": 7.5,
+      "val_pr_auc": 0.6726,
+      "val_best_f1": 0.6632
+    },
+    {
+      "C": 10.0,
+      "ngram_max": 1,
+      "seconds": 2.7,
+      "val_pr_auc": 0.6444,
+      "val_best_f1": 0.6458
+    },
+    {
+      "C": 10.0,
+      "ngram_max": 2,
+      "seconds": 7.6,
+      "val_pr_auc": 0.6653,
+      "val_best_f1": 0.6701
+    }
+  ],
+  "top_fake_terms": [
+    "company empty",
+    "empty requirements",
+    "empty",
+    "data entry",
+    "assistant",
+    "link url",
+    "administrative",
+    "entry",
+    "below link",
+    "using below",
+    "clerical",
+    "apply using",
+    "clerk",
+    "income",
+    "earn",
+    "link",
+    "money",
+    "phone",
+    "subsea",
+    "title administrative"
+  ],
+  "top_real_terms": [
+    "our",
+    "web",
+    "digital",
+    "marketing",
+    "it",
+    "english",
+    "growing",
+    "experience",
+    "companies",
+    "clients",
+    "of our",
+    "media",
+    "new",
+    "software",
+    "our clients",
+    "re",
+    "mobile",
+    "developer",
+    "an",
+    "startup"
+  ]
+}
