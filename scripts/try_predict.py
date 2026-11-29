@@ -1,7 +1,7 @@
 """Explain two validation postings (one fake, one real) on CPU and time each prediction.
 
 Usage:
-    uv run python scripts/try_predict.py --threads 2   # 2 threads ~ a free Hugging Face Space
+    uv run python scripts/try_predict.py --threads 2   # 2 threads, as in the cloud app
 """
 
 from __future__ import annotations

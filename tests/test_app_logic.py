@@ -60,10 +60,15 @@ def test_highlighted_posting_marks_risky_sentence_and_keeps_short_ones():
     reasons = [
         {"field": "description", "sentence": "Earn money from home today.", "risk_drop": 0.2}
     ]
-    pieces = highlighted_posting(fields, reasons)
-    assert ("Earn money from home today.", "raises risk") in pieces
-    assert ("Driver", None) in pieces  # shorter than the explanation's minimum, still shown
-    assert ("Call us now.", None) in pieces
+    page = highlighted_posting(fields, reasons)
+    assert '<mark class="jg-up" title="risk drop +0.200">Earn money from home today.</mark>' in page
+    assert "Driver" in page  # shorter than the explanation's minimum, still shown
+    assert "Call us now." in page and "Call us now.</mark>" not in page
+
+
+def test_highlighted_posting_escapes_html():
+    page = highlighted_posting({"description": "<script>alert(1)</script> Apply now."}, [])
+    assert "<script>" not in page and "&lt;script&gt;" in page
 
 
 def test_reasons_markdown_without_strong_sentences():

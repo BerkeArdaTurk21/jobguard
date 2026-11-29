@@ -16,7 +16,7 @@ dependencies = [
     "tqdm>=4.66",
     "torch>=2.5",
     "transformers>=4.46",
-    "gradio>=6.32.0",
+    "streamlit>=1.67.0",
 ]
 
 [dependency-groups]
@@ -30,7 +30,7 @@ build-backend = "hatchling.build"
 packages = ["src/jobguard"]
 
 # GPU build of PyTorch for local training (RTX 4060, CUDA driver 13.x).
-# The deployed Hugging Face Space uses its own CPU-only requirements file.
+# The cloud app uses its own CPU-only file: webapp/requirements.txt.
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu130" }]
 

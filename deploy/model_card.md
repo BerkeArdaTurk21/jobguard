@@ -14,8 +14,8 @@ metrics:
 
 # JobGuard models
 
-Models behind the [JobGuard app](https://huggingface.co/spaces/1Mood/jobguard), a Deep Learning
-course project at Vizja University. Code and full method:
+Models behind the JobGuard web app (Streamlit), a Deep Learning course project at Vizja
+University. Code, full method and the link to the live app:
 [github.com/BerkeArdaTurk21/jobguard](https://github.com/BerkeArdaTurk21/jobguard).
 
 ## Files

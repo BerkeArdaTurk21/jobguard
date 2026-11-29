@@ -1,10 +1,12 @@
 """App helpers that need no model: input checks and turning a prediction into display parts.
 
-Kept apart from app.py so they can be unit tested without loading DistilBERT.
+Kept apart from the Streamlit app (webapp/streamlit_app.py) so they can be unit tested
+without loading DistilBERT.
 """
 
 from __future__ import annotations
 
+import html
 import re
 
 from jobguard import config
@@ -110,35 +112,37 @@ def verdict_html(result: dict) -> str:
     )
 
 
-def highlighted_posting(
-    fields: dict[str, object], reasons: list[dict]
-) -> list[tuple[str, str | None]]:
-    """The posting as (text, label) pieces for gr.HighlightedText.
+def highlighted_posting(fields: dict[str, object], reasons: list[dict]) -> str:
+    """The posting as HTML, field by field, with the explanation's sentences marked.
 
-    Sentences whose removal lowers the risk are marked "raises risk", the opposite
-    "lowers risk"; small effects stay unmarked.
+    A sentence whose removal lowers the risk is marked red ("raises risk"), the opposite
+    green ("lowers risk"); small effects stay unmarked. All user text is HTML-escaped.
     """
     drop = {(r["field"], r["sentence"]): r["risk_drop"] for r in reasons}
-    pieces: list[tuple[str, str | None]] = []
+    blocks = []
     for name in config.TEXT_FIELDS:
         text = clean_field(fields.get(name))
         if not text:
             continue
-        pieces.append((f"\n{FIELD_LABELS[name].upper()}\n", None))
+        parts = []
         # Same split as the explanation, but short pieces are kept so nothing disappears.
         for sentence in SENTENCE_END.split(text):
             sentence = sentence.strip()
             if not sentence:
                 continue
             value = drop.get((name, sentence), 0.0)
-            label = None
+            safe = html.escape(sentence)
             if value >= MIN_SHOWN_DROP:
-                label = "raises risk"
+                parts.append(f'<mark class="jg-up" title="risk drop {value:+.3f}">{safe}</mark>')
             elif value <= -MIN_SHOWN_DROP:
-                label = "lowers risk"
-            pieces.append((sentence, label))
-            pieces.append((" ", None))
-    return pieces
+                parts.append(f'<mark class="jg-down" title="risk drop {value:+.3f}">{safe}</mark>')
+            else:
+                parts.append(safe)
+        blocks.append(
+            f'<div class="jg-field"><div class="jg-label">{FIELD_LABELS[name]}</div>'
+            f"<p>{' '.join(parts)}</p></div>"
+        )
+    return "".join(blocks)
 
 
 def reasons_markdown(reasons: list[dict], top: int = 5) -> str:

@@ -21,7 +21,7 @@ A second feature matches an uploaded CV to postings and shows the fraud risk of 
 | Metrics | Precision, recall, F1, precision-recall curve and PR-AUC on a held-out test set |
 | Uncertainty | Two thresholds chosen on the validation set; scores in between are reported as "not sure" |
 | Explanation | Sentence occlusion: remove one sentence at a time and measure how the risk changes |
-| App | Gradio, deployed on Hugging Face Spaces |
+| App | Streamlit on Streamlit Community Cloud; models hosted on the Hugging Face Hub ([1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models)) |
 
 ## Validation results so far
 
@@ -77,8 +77,10 @@ uv run python scripts/choose_thresholds.py
 uv run python scripts/error_analysis.py
 # 4. Run the tests
 uv run pytest
-# 5. Start the app at http://localhost:7860 (CPU is enough)
-uv run python app.py
+# 5. Start the app at http://localhost:8501 (CPU is enough)
+uv run streamlit run webapp/streamlit_app.py
+# 6. (maintainer) upload the models to the Hugging Face Hub for the cloud app
+uv run python scripts/upload_models.py
 ```
 
 The app checks the input first: the description is required (at least 20 words), very long
