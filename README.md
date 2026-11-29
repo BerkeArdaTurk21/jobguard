@@ -96,10 +96,14 @@ The test-set evaluation step will be added next.
 ## Project structure
 
 ```
-src/jobguard/     library code (data preparation, models, explanation)
-scripts/          command-line entry points
+src/jobguard/     library code (data preparation, models, thresholds, explanation, app helpers)
+scripts/          command-line entry points (prepare, train, thresholds, error analysis, upload)
+webapp/           Streamlit app, its examples and its CPU-only requirements for the cloud
 tests/            unit tests
+reports/          metrics, error analysis and figures
+deploy/           model card for the Hugging Face Hub
 data/             raw and processed data (not committed)
+models/           trained models (not committed; on the Hugging Face Hub)
 ```
 
 ## Data and licence
