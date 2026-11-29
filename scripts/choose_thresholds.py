@@ -38,8 +38,12 @@ def main() -> None:
     }
 
     results = {}
+    exact = {}
     for name, scores in scorers.items():
         low, high = choose_thresholds(y_val, scores, MIN_PRECISION, MIN_RECALL)
+        # Each threshold sits exactly on one posting's score, so the app must use the full
+        # value: rounding the low threshold up by 1e-7 once pushed one fake into "low risk".
+        exact[name] = (float(low), float(high))
         results[name] = {
             "val_pr_auc": round(float(average_precision_score(y_val, scores)), 4),
             "low": round(low, 6),
@@ -51,8 +55,8 @@ def main() -> None:
     best = max(results, key=lambda name: results[name]["val_pr_auc"])
     chosen = {
         "scorer": best,
-        "low": results[best]["low"],
-        "high": results[best]["high"],
+        "low": exact[best][0],
+        "high": exact[best][1],
         "min_precision": MIN_PRECISION,
         "min_recall": MIN_RECALL,
         "chosen_on": "validation PR-AUC",

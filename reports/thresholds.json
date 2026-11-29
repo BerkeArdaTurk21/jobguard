@@ -1,8 +1,8 @@
 {
   "chosen": {
     "scorer": "average",
-    "low": 0.124678,
-    "high": 0.443208,
+    "low": 0.12467771526788654,
+    "high": 0.44320762259596125,
     "min_precision": 0.8,
     "min_recall": 0.85,
     "chosen_on": "validation PR-AUC"
