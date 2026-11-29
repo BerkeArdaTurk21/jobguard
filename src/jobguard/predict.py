@@ -24,7 +24,7 @@ from jobguard.data import build_text, clean_field
 from jobguard.thresholds import zone
 from jobguard.transformer import MAX_LEN
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
 MIN_SENTENCE_CHARS = 15
 
 
@@ -33,7 +33,7 @@ def split_units(fields: dict[str, object]) -> list[tuple[str, str]]:
     units = []
     for name in config.TEXT_FIELDS:
         text = clean_field(fields.get(name))
-        for sentence in _SENTENCE_END.split(text):
+        for sentence in SENTENCE_END.split(text):
             sentence = sentence.strip()
             if len(sentence) >= MIN_SENTENCE_CHARS:
                 units.append((name, sentence))

@@ -77,9 +77,15 @@ uv run python scripts/choose_thresholds.py
 uv run python scripts/error_analysis.py
 # 4. Run the tests
 uv run pytest
+# 5. Start the app at http://localhost:7860 (CPU is enough)
+uv run python app.py
 ```
 
-App and test-set evaluation steps will be added next.
+The app checks the input first: the description is required (at least 20 words), very long
+fields are refused, and text that does not look like English is refused because the models
+were trained on English postings only. Nothing you paste is stored.
+
+The test-set evaluation step will be added next.
 
 ## Project structure
 

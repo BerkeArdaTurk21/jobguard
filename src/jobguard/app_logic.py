@@ -1,0 +1,155 @@
+"""App helpers that need no model: input checks and turning a prediction into display parts.
+
+Kept apart from app.py so they can be unit tested without loading DistilBERT.
+"""
+
+from __future__ import annotations
+
+import re
+
+from jobguard import config
+from jobguard.data import clean_field
+from jobguard.predict import SENTENCE_END
+from jobguard.thresholds import HIGH, LOW, UNSURE
+
+MIN_DESCRIPTION_WORDS = 20
+MAX_FIELD_CHARS = 20_000
+# A posting written in English uses these small words often; text with almost none of them is
+# probably another language, which the models were not trained on.
+ENGLISH_STOPWORDS = {
+    "the", "and", "to", "of", "a", "in", "for", "is", "you", "with", "on", "are", "we",
+    "our", "will", "be", "as", "or", "your", "an", "this", "that", "at", "from", "have",
+}  # fmt: skip
+MIN_STOPWORD_SHARE = 0.08
+# A sentence counts as a reason only if removing it changes the risk by at least this much.
+MIN_SHOWN_DROP = 0.01
+
+FIELD_LABELS = {
+    "title": "Job title",
+    "company_profile": "Company profile",
+    "requirements": "Requirements",
+    "benefits": "Benefits",
+    "description": "Description",
+}
+
+ZONE_TEXT = {
+    HIGH: (
+        "High risk",
+        "Several signs of a fake posting. Do not send money or personal documents.",
+    ),
+    UNSURE: ("Not sure", "The models disagree or the signs are weak. Check the company yourself."),
+    LOW: ("Low risk", "Few signs of a fake posting. This is not a guarantee."),
+}
+
+_WORD = re.compile(r"[A-Za-zÀ-ÿ']+")
+
+
+def validate(fields: dict[str, object]) -> list[str]:
+    """Problems that stop the prediction. Empty list = input is fine."""
+    errors = []
+    description = clean_field(fields.get("description"))
+    words = _WORD.findall(description)
+    if not description:
+        errors.append("Please paste the job description. It is the only required field.")
+    elif len(words) < MIN_DESCRIPTION_WORDS:
+        errors.append(
+            f"The description is too short ({len(words)} words). Paste at least "
+            f"{MIN_DESCRIPTION_WORDS} words so the models have something to read."
+        )
+    for name in config.TEXT_FIELDS:
+        if len(clean_field(fields.get(name))) > MAX_FIELD_CHARS:
+            errors.append(f"{FIELD_LABELS[name]} is longer than {MAX_FIELD_CHARS:,} characters.")
+    all_words = [
+        w.lower()
+        for name in config.TEXT_FIELDS
+        for w in _WORD.findall(clean_field(fields.get(name)))
+    ]
+    if len(words) >= MIN_DESCRIPTION_WORDS:
+        share = sum(w in ENGLISH_STOPWORDS for w in all_words) / max(1, len(all_words))
+        if share < MIN_STOPWORD_SHARE:
+            errors.append(
+                "The text does not look like English. The models were trained on English "
+                "postings only, so the score would not mean much."
+            )
+    return errors
+
+
+def notices(fields: dict[str, object], n_tokens: int, max_tokens: int) -> list[str]:
+    """Things the user should know, but that do not stop the prediction."""
+    notes = []
+    empty = [FIELD_LABELS[n] for n in config.TEXT_FIELDS if not clean_field(fields.get(n))]
+    if empty:
+        notes.append(
+            "Empty fields: " + ", ".join(empty) + ". Fake postings often leave these out, "
+            "so an empty field can raise the risk."
+        )
+    if n_tokens > max_tokens:
+        notes.append(
+            f"The posting is long ({n_tokens} tokens). DistilBERT reads the first {max_tokens}; "
+            "the end of the description is only seen by the TF-IDF model."
+        )
+    if clean_field(fields.get("company_profile")):
+        notes.append(
+            "Known limit: fake postings with a well-written company profile are the hardest "
+            "case for this model (validation PR-AUC 0.17 on those, 0.90 when it is empty)."
+        )
+    return notes
+
+
+def verdict_html(result: dict) -> str:
+    """Coloured card with the zone, the score and the thresholds."""
+    title, advice = ZONE_TEXT[result["zone"]]
+    low, high = result["thresholds"]["low"], result["thresholds"]["high"]
+    return (
+        f'<div class="jg-card jg-{result["zone"]}">'
+        f'<div class="jg-zone">{title}</div>'
+        f'<div class="jg-score">Risk score {result["score"]:.2f}</div>'
+        f"<p>{advice}</p>"
+        f'<p class="jg-small">Low risk below {low:.2f}, high risk from {high:.2f}. '
+        "Thresholds chosen on validation data.</p></div>"
+    )
+
+
+def highlighted_posting(
+    fields: dict[str, object], reasons: list[dict]
+) -> list[tuple[str, str | None]]:
+    """The posting as (text, label) pieces for gr.HighlightedText.
+
+    Sentences whose removal lowers the risk are marked "raises risk", the opposite
+    "lowers risk"; small effects stay unmarked.
+    """
+    drop = {(r["field"], r["sentence"]): r["risk_drop"] for r in reasons}
+    pieces: list[tuple[str, str | None]] = []
+    for name in config.TEXT_FIELDS:
+        text = clean_field(fields.get(name))
+        if not text:
+            continue
+        pieces.append((f"\n{FIELD_LABELS[name].upper()}\n", None))
+        # Same split as the explanation, but short pieces are kept so nothing disappears.
+        for sentence in SENTENCE_END.split(text):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            value = drop.get((name, sentence), 0.0)
+            label = None
+            if value >= MIN_SHOWN_DROP:
+                label = "raises risk"
+            elif value <= -MIN_SHOWN_DROP:
+                label = "lowers risk"
+            pieces.append((sentence, label))
+            pieces.append((" ", None))
+    return pieces
+
+
+def reasons_markdown(reasons: list[dict], top: int = 5) -> str:
+    """Top sentences that raised the risk, as a short Markdown list."""
+    shown = [r for r in reasons if r["risk_drop"] >= MIN_SHOWN_DROP][:top]
+    if not shown:
+        return (
+            "No single sentence changed the risk much. The score comes from the posting as a whole."
+        )
+    lines = ["**Sentences that raised the risk most** (risk drop when the sentence is removed):"]
+    for r in shown:
+        sentence = r["sentence"] if len(r["sentence"]) <= 160 else r["sentence"][:157] + "..."
+        lines.append(f"- `{r['risk_drop']:+.3f}` · {FIELD_LABELS[r['field']]}: {sentence}")
+    return "\n".join(lines)

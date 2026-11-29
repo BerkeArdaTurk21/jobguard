@@ -16,6 +16,7 @@ dependencies = [
     "tqdm>=4.66",
     "torch>=2.5",
     "transformers>=4.46",
+    "gradio>=6.32.0",
 ]
 
 [dependency-groups]
