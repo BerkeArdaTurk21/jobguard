@@ -14,8 +14,8 @@ metrics:
 
 # JobGuard models
 
-Models behind the JobGuard web app (Streamlit), a Deep Learning course project at Vizja
-University. Code, full method and the link to the live app:
+Models behind the [JobGuard web app](https://berketurk-jobguard-fake-jobs.streamlit.app)
+(Streamlit), a Deep Learning course project at Vizja University. Code and full method:
 [github.com/BerkeArdaTurk21/jobguard](https://github.com/BerkeArdaTurk21/jobguard).
 
 ## Files

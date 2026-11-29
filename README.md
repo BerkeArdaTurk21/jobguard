@@ -2,6 +2,10 @@
 
 Detecting fake job postings with a fine-tuned transformer.
 
+**Live app: [berketurk-jobguard-fake-jobs.streamlit.app](https://berketurk-jobguard-fake-jobs.streamlit.app)**
+(free hosting; after 12 hours without visitors the app sleeps and wakes up with one click).
+Models: [huggingface.co/1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models).
+
 > Work in progress. This is a Deep Learning course project at Vizja University.
 
 ## What it does
