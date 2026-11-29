@@ -1,0 +1,272 @@
+{
+  "thresholds": {
+    "low": 0.12467771526788654,
+    "high": 0.44320762259596125
+  },
+  "overall_pr_auc": 0.7436,
+  "all_fakes": {
+    "count": 103,
+    "median_tokens": 285,
+    "no_company_share": 0.767
+  },
+  "all_reals": {
+    "count": 2241,
+    "median_tokens": 532,
+    "no_company_share": 0.174
+  },
+  "missed_fakes": {
+    "count": 15,
+    "median_tokens": 469,
+    "no_company_share": 0.267
+  },
+  "false_alarms": {
+    "count": 16,
+    "median_tokens": 280,
+    "no_company_share": 0.812
+  },
+  "length": {
+    "length_only_pr_auc": 0.1821,
+    "spearman_score_vs_tokens": {
+      "all": -0.435,
+      "fakes": -0.545,
+      "reals": -0.403
+    },
+    "buckets": [
+      {
+        "group": "< 256",
+        "postings": 272,
+        "fakes": 46,
+        "fake_rate": 0.1691,
+        "pr_auc": 0.9175,
+        "base_rate_pr_auc": 0.1691
+      },
+      {
+        "group": "256-511",
+        "postings": 866,
+        "fakes": 41,
+        "fake_rate": 0.0473,
+        "pr_auc": 0.6288,
+        "base_rate_pr_auc": 0.0473
+      },
+      {
+        "group": ">= 512 (cut)",
+        "postings": 1206,
+        "fakes": 16,
+        "fake_rate": 0.0133,
+        "pr_auc": 0.5533,
+        "base_rate_pr_auc": 0.0133
+      }
+    ]
+  },
+  "company_profile": {
+    "empty_flag_only_pr_auc": 0.1397,
+    "groups": [
+      {
+        "group": "company profile empty",
+        "postings": 468,
+        "fakes": 79,
+        "fake_rate": 0.1688,
+        "pr_auc": 0.902,
+        "base_rate_pr_auc": 0.1688
+      },
+      {
+        "group": "company profile filled",
+        "postings": 1876,
+        "fakes": 24,
+        "fake_rate": 0.0128,
+        "pr_auc": 0.1675,
+        "base_rate_pr_auc": 0.0128
+      }
+    ]
+  },
+  "model_agreement_at_0.5": {
+    "fakes caught by both": 56,
+    "fakes caught only by TF-IDF": 11,
+    "fakes caught only by DistilBERT": 6,
+    "fakes missed by both": 30
+  },
+  "missed_examples": [
+    {
+      "job_id": 8421,
+      "title": "Lead Business Analyst",
+      "score": 0.062,
+      "tfidf": 0.12,
+      "distilbert": 0.003,
+      "tokens": 493,
+      "empty_fields": "company_profile, benefits"
+    },
+    {
+      "job_id": 1203,
+      "title": "Big Data Engineer",
+      "score": 0.07,
+      "tfidf": 0.135,
+      "distilbert": 0.005,
+      "tokens": 611,
+      "empty_fields": "company_profile, benefits"
+    },
+    {
+      "job_id": 17741,
+      "title": "Brand & Logo Design Contest",
+      "score": 0.082,
+      "tfidf": 0.163,
+      "distilbert": 0.001,
+      "tokens": 255,
+      "empty_fields": "company_profile"
+    },
+    {
+      "job_id": 16861,
+      "title": "Process Validation Project Manager",
+      "score": 0.083,
+      "tfidf": 0.165,
+      "distilbert": 0.001,
+      "tokens": 334,
+      "empty_fields": "benefits"
+    },
+    {
+      "job_id": 6691,
+      "title": "Market Operations Manager",
+      "score": 0.094,
+      "tfidf": 0.187,
+      "distilbert": 0.001,
+      "tokens": 756,
+      "empty_fields": "-"
+    },
+    {
+      "job_id": 846,
+      "title": "Service Associate",
+      "score": 0.094,
+      "tfidf": 0.188,
+      "distilbert": 0.001,
+      "tokens": 318,
+      "empty_fields": "-"
+    },
+    {
+      "job_id": 16803,
+      "title": "QA Compliance Specialist",
+      "score": 0.096,
+      "tfidf": 0.191,
+      "distilbert": 0.001,
+      "tokens": 383,
+      "empty_fields": "-"
+    },
+    {
+      "job_id": 17689,
+      "title": "User Experience Designer | Mobile",
+      "score": 0.102,
+      "tfidf": 0.202,
+      "distilbert": 0.001,
+      "tokens": 205,
+      "empty_fields": "company_profile"
+    },
+    {
+      "job_id": 16860,
+      "title": "Quality Specialist II, Clinical Programming",
+      "score": 0.103,
+      "tfidf": 0.205,
+      "distilbert": 0.001,
+      "tokens": 548,
+      "empty_fields": "benefits"
+    },
+    {
+      "job_id": 4579,
+      "title": "Service Associate",
+      "score": 0.108,
+      "tfidf": 0.215,
+      "distilbert": 0.001,
+      "tokens": 282,
+      "empty_fields": "-"
+    }
+  ],
+  "false_alarm_examples": [
+    {
+      "job_id": 6742,
+      "title": "Customer Service Representative",
+      "score": 0.891,
+      "tfidf": 0.786,
+      "distilbert": 0.996,
+      "tokens": 265,
+      "empty_fields": "-"
+    },
+    {
+      "job_id": 10777,
+      "title": "Project Accountant Asst",
+      "score": 0.797,
+      "tfidf": 0.598,
+      "distilbert": 0.996,
+      "tokens": 125,
+      "empty_fields": "company_profile, requirements, benefits"
+    },
+    {
+      "job_id": 155,
+      "title": "Production Operator $16.50/hr",
+      "score": 0.77,
+      "tfidf": 0.544,
+      "distilbert": 0.996,
+      "tokens": 334,
+      "empty_fields": "company_profile, benefits"
+    },
+    {
+      "job_id": 7675,
+      "title": "Contract Office Assistant Needed!",
+      "score": 0.761,
+      "tfidf": 0.523,
+      "distilbert": 0.999,
+      "tokens": 194,
+      "empty_fields": "company_profile"
+    },
+    {
+      "job_id": 6890,
+      "title": "ACCOUNTING ASSISTANT",
+      "score": 0.754,
+      "tfidf": 0.556,
+      "distilbert": 0.952,
+      "tokens": 71,
+      "empty_fields": "company_profile"
+    },
+    {
+      "job_id": 13114,
+      "title": "Sales Support Representative/ $20hr",
+      "score": 0.742,
+      "tfidf": 0.487,
+      "distilbert": 0.996,
+      "tokens": 286,
+      "empty_fields": "company_profile, requirements, benefits"
+    },
+    {
+      "job_id": 11215,
+      "title": "District Manager Assistant",
+      "score": 0.694,
+      "tfidf": 0.515,
+      "distilbert": 0.874,
+      "tokens": 379,
+      "empty_fields": "company_profile"
+    },
+    {
+      "job_id": 1193,
+      "title": "Administrative Assistant",
+      "score": 0.687,
+      "tfidf": 0.381,
+      "distilbert": 0.993,
+      "tokens": 397,
+      "empty_fields": "-"
+    },
+    {
+      "job_id": 1318,
+      "title": "Oil Marketing Manager",
+      "score": 0.649,
+      "tfidf": 0.299,
+      "distilbert": 0.999,
+      "tokens": 443,
+      "empty_fields": "company_profile, benefits"
+    },
+    {
+      "job_id": 4523,
+      "title": "Branch Manager",
+      "score": 0.634,
+      "tfidf": 0.329,
+      "distilbert": 0.939,
+      "tokens": 153,
+      "empty_fields": "company_profile"
+    }
+  ]
+}

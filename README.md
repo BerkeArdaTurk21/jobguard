@@ -23,6 +23,39 @@ A second feature matches an uploaded CV to postings and shows the fraud risk of 
 | Explanation | Sentence occlusion: remove one sentence at a time and measure how the risk changes |
 | App | Gradio, deployed on Hugging Face Spaces |
 
+## Validation results so far
+
+All numbers are on the validation set (2,344 postings, 103 fake). The test set is used once,
+at the end.
+
+| Scorer | PR-AUC |
+|---|---|
+| TF-IDF + logistic regression | 0.676 |
+| DistilBERT | 0.713 |
+| Average of both (used by the app) | 0.744 |
+
+With the two thresholds, 64% of fakes land in "high risk", 15 of 103 fakes land in "low risk"
+and 13% of all postings are "not sure".
+
+## Error analysis
+
+Full report: [reports/error_analysis.md](reports/error_analysis.md)
+(`uv run python scripts/error_analysis.py`).
+
+- **Not only a length detector.** Fakes are shorter (median 285 vs 532 tokens), but length
+  alone gives PR-AUC 0.18. Inside each length bucket the model stays far above chance
+  (0.92 / 0.63 / 0.55 against base rates 0.17 / 0.05 / 0.01).
+- **Weak spot: a filled company profile.** Inside postings with an empty company profile the
+  PR-AUC is 0.90; inside postings with a filled one it is only 0.17 (base rate 0.01). A fake
+  posting with a believable company text is the hardest case, and the app says so.
+- **Missed fakes look like normal office or IT jobs.** 15 fakes scored low risk; 73% of them
+  have a company profile and their median length is 469 tokens. DistilBERT gives them about
+  0.001, which is why the average with TF-IDF helps.
+- **False alarms are short real postings without a company profile** (81%), often with an
+  hourly wage in the title. DistilBERT is very confident on them (about 0.99).
+- The two models catch different fakes: at 0.5, 11 fakes are caught only by TF-IDF and 6 only
+  by DistilBERT.
+
 ## Setup
 
 Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
@@ -36,11 +69,17 @@ uv sync
 ```bash
 # 1. Put fake_job_postings.csv into data/raw/ (see data/README.md)
 uv run python scripts/prepare_data.py
-# 2. Run the tests
+# 2. Train and choose thresholds (DistilBERT needs a GPU, about 8 minutes on an RTX 4060)
+uv run python scripts/train_baseline.py
+uv run python scripts/train_distilbert.py
+uv run python scripts/choose_thresholds.py
+# 3. Error analysis on validation
+uv run python scripts/error_analysis.py
+# 4. Run the tests
 uv run pytest
 ```
 
-More steps (training, evaluation, app) will be added as the project grows.
+App and test-set evaluation steps will be added next.
 
 ## Project structure
 
