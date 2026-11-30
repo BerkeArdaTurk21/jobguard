@@ -23,7 +23,7 @@ def main() -> None:
     api.upload_folder(
         repo_id=MODEL_REPO,
         folder_path=ROOT / "models",
-        allow_patterns=["distilbert/*", "baseline.joblib", "thresholds.json"],
+        allow_patterns=["distilbert/*", "baseline.joblib", "thresholds.json", "cv_index/*"],
         commit_message="Upload JobGuard models",
     )
     api.upload_file(

@@ -5,8 +5,10 @@ from jobguard.app_logic import (
     highlighted_posting,
     notices,
     reasons_markdown,
+    risk_bar_html,
     validate,
     verdict_html,
+    zone_badge_html,
 )
 
 ENGLISH = (
@@ -69,6 +71,17 @@ def test_highlighted_posting_marks_risky_sentence_and_keeps_short_ones():
 def test_highlighted_posting_escapes_html():
     page = highlighted_posting({"description": "<script>alert(1)</script> Apply now."}, [])
     assert "<script>" not in page and "&lt;script&gt;" in page
+
+
+def test_risk_bar_marker_and_zone_widths():
+    bar = risk_bar_html(0.5, low=0.1, high=0.4)
+    assert "left:50.0%" in bar
+    assert "width:10.0%" in bar and "width:30.0%" in bar and "width:60.0%" in bar
+
+
+def test_zone_badge_uses_zone_name():
+    assert "High risk · 0.90" in zone_badge_html(0.9, 0.1, 0.4)
+    assert "jg-low_risk" in zone_badge_html(0.05, 0.1, 0.4)
 
 
 def test_reasons_markdown_without_strong_sentences():

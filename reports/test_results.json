@@ -1,0 +1,67 @@
+{
+  "n": 2345,
+  "n_fake": 104,
+  "scorers": {
+    "tfidf_logreg": {
+      "pr_auc": 0.5947,
+      "roc_auc": 0.9333,
+      "at_0.5": {
+        "threshold": 0.5,
+        "precision": 0.6489,
+        "recall": 0.5865,
+        "f1": 0.6162
+      }
+    },
+    "distilbert": {
+      "pr_auc": 0.6036,
+      "roc_auc": 0.9464,
+      "at_0.5": {
+        "threshold": 0.5,
+        "precision": 0.7458,
+        "recall": 0.4231,
+        "f1": 0.5399
+      }
+    },
+    "average": {
+      "pr_auc": 0.6301,
+      "roc_auc": 0.9412,
+      "at_0.5": {
+        "threshold": 0.5,
+        "precision": 0.7419,
+        "recall": 0.4423,
+        "f1": 0.5542
+      }
+    }
+  },
+  "thresholds_from_validation": {
+    "low": 0.12467771526788654,
+    "high": 0.44320762259596125
+  },
+  "high_risk_zone": {
+    "threshold": 0.4432,
+    "precision": 0.75,
+    "recall": 0.4904,
+    "f1": 0.593
+  },
+  "recall_above_low": 0.8462,
+  "zones": {
+    "low_risk": {
+      "postings": 1960,
+      "share": 0.8358,
+      "fakes": 16,
+      "share_of_all_fakes": 0.1538
+    },
+    "not_sure": {
+      "postings": 317,
+      "share": 0.1352,
+      "fakes": 37,
+      "share_of_all_fakes": 0.3558
+    },
+    "high_risk": {
+      "postings": 68,
+      "share": 0.029,
+      "fakes": 51,
+      "share_of_all_fakes": 0.4904
+    }
+  }
+}

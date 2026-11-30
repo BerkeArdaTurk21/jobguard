@@ -1,0 +1,14 @@
+# Look of the JobGuard app (read by Streamlit locally and on Streamlit Community Cloud).
+[theme]
+base = "dark"
+primaryColor = "#5B8DEF"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#161B26"
+textColor = "#E6E8EE"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 5

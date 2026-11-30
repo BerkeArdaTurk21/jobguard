@@ -12,7 +12,7 @@ import re
 from jobguard import config
 from jobguard.data import clean_field
 from jobguard.predict import SENTENCE_END
-from jobguard.thresholds import HIGH, LOW, UNSURE
+from jobguard.thresholds import HIGH, LOW, UNSURE, zone
 
 MIN_DESCRIPTION_WORDS = 20
 MAX_FIELD_CHARS = 20_000
@@ -110,6 +110,27 @@ def verdict_html(result: dict) -> str:
         f'<p class="jg-small">Low risk below {low:.2f}, high risk from {high:.2f}. '
         "Thresholds chosen on validation data.</p></div>"
     )
+
+
+def risk_bar_html(score: float, low: float, high: float) -> str:
+    """Horizontal bar from 0 to 1 with the three zones and a marker at the score."""
+    position = min(max(score, 0.0), 1.0) * 100
+    return (
+        '<div class="jg-bar">'
+        f'<div class="jg-seg jg-seg-low" style="width:{low * 100:.1f}%"></div>'
+        f'<div class="jg-seg jg-seg-mid" style="width:{(high - low) * 100:.1f}%"></div>'
+        f'<div class="jg-seg jg-seg-high" style="width:{(1 - high) * 100:.1f}%"></div>'
+        f'<div class="jg-marker" style="left:{position:.1f}%"></div>'
+        "</div>"
+        '<div class="jg-bar-labels"><span>0 · low risk</span><span>not sure</span>'
+        "<span>high risk · 1</span></div>"
+    )
+
+
+def zone_badge_html(score: float, low: float, high: float) -> str:
+    """Small coloured label with the zone and score, for lists of postings."""
+    name = zone(score, low, high)
+    return f'<span class="jg-badge jg-{name}">{ZONE_TEXT[name][0]} · {score:.2f}</span>'
 
 
 def highlighted_posting(fields: dict[str, object], reasons: list[dict]) -> str:
