@@ -6,13 +6,14 @@ Detecting fake job postings with a fine-tuned transformer.
 (free hosting; after 12 hours without visitors the app sleeps and wakes up with one click).
 Models: [huggingface.co/1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models).
 
-> Work in progress. This is a Deep Learning course project at Vizja University.
+> A Deep Learning course project at Vizja University.
 
 ## What it does
 
 Paste a job posting and JobGuard gives a risk score for how likely it is to be fraudulent,
 shows which sentences raised the score, and says "not sure" when the model is uncertain.
-A second feature matches an uploaded CV to postings and shows the fraud risk of each match.
+A second feature matches an uploaded CV (PDF, DOCX or TXT) to 4,689 held-out postings and shows
+the fraud risk of each match. Postings and CVs are processed in memory and never stored.
 
 ## Approach
 
@@ -25,21 +26,30 @@ A second feature matches an uploaded CV to postings and shows the fraud risk of 
 | Metrics | Precision, recall, F1, precision-recall curve and PR-AUC on a held-out test set |
 | Uncertainty | Two thresholds chosen on the validation set; scores in between are reported as "not sure" |
 | Explanation | Sentence occlusion: remove one sentence at a time and measure how the risk changes |
+| CV matching | all-MiniLM-L6-v2 sentence embeddings, cosine similarity against precomputed posting vectors |
 | App | Streamlit on Streamlit Community Cloud; models hosted on the Hugging Face Hub ([1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models)) |
 
-## Validation results so far
+## Results
 
-All numbers are on the validation set (2,344 postings, 103 fake). The test set is used once,
-at the end.
+Models, the scorer (average of both models) and the two thresholds were all chosen on the
+validation set. The test set was then evaluated **once** (`scripts/evaluate_test.py`, which
+refuses to run again). Details: [reports/test_results.md](reports/test_results.md).
 
-| Scorer | PR-AUC |
-|---|---|
-| TF-IDF + logistic regression | 0.676 |
-| DistilBERT | 0.713 |
-| Average of both (used by the app) | 0.744 |
+| PR-AUC | Validation (2,344 postings, 103 fake) | Test (2,345 postings, 104 fake) |
+|---|---|---|
+| TF-IDF + logistic regression | 0.676 | 0.595 |
+| DistilBERT | 0.713 | 0.604 |
+| Average of both (used by the app) | **0.744** | **0.630** |
 
-With the two thresholds, 64% of fakes land in "high risk", 15 of 103 fakes land in "low risk"
-and 13% of all postings are "not sure".
+A random scorer would get about 0.04 (the share of fake postings). On test, with the
+validation thresholds:
+
+- 84.6% of fakes score above the low-risk threshold (target set on validation: 85%).
+- Precision in the high-risk zone is 0.75 (target: 0.80); 49% of fakes land there.
+- 13.5% of postings are "not sure".
+
+The drop from validation to test is expected: everything was tuned on validation, and the
+group split keeps near-copies of test postings out of training.
 
 ## Error analysis
 
@@ -77,8 +87,10 @@ uv run python scripts/prepare_data.py
 uv run python scripts/train_baseline.py
 uv run python scripts/train_distilbert.py
 uv run python scripts/choose_thresholds.py
-# 3. Error analysis on validation
+# 3. Error analysis on validation, then the one-time test evaluation and the CV matching pool
 uv run python scripts/error_analysis.py
+uv run python scripts/evaluate_test.py
+uv run python scripts/build_cv_index.py
 # 4. Run the tests
 uv run pytest
 # 5. Start the app at http://localhost:8501 (CPU is enough)

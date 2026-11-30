@@ -58,7 +58,21 @@ seed 42; the epoch with the best validation PR-AUC was kept. About 8 minutes on 
 | Average (used by the app) | 0.744 |
 
 With the thresholds: 64% of fakes land in "high risk" (precision 0.80), 15 of 103 fakes land in
-"low risk", 13% of all postings are "not sure". Test-set results will be added once, at the end.
+"low risk", 13% of all postings are "not sure".
+
+## Test results (2,345 postings, 104 fake; evaluated once)
+
+| Scorer | PR-AUC |
+|---|---|
+| TF-IDF + logistic regression | 0.595 |
+| DistilBERT | 0.604 |
+| Average (used by the app) | 0.630 |
+
+With the validation thresholds: 84.6% of fakes above the low-risk threshold, precision 0.75 in
+the high-risk zone (49% of fakes there), 13.5% of postings "not sure".
+
+`cv_index/` holds the CV matching pool: 4,689 validation and test postings with their
+all-MiniLM-L6-v2 embeddings and risk scores.
 
 ## Limitations
 
