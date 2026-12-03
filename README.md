@@ -5,6 +5,7 @@ Detecting fake job postings with a fine-tuned transformer.
 **Live app: [berketurk-jobguard-fake-jobs.streamlit.app](https://berketurk-jobguard-fake-jobs.streamlit.app)**
 (free hosting; after 12 hours without visitors the app sleeps and wakes up with one click).
 Models: [huggingface.co/1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models).
+Poster: [poster/jobguard_poster.pdf](poster/jobguard_poster.pdf) (one page, A3).
 
 > A Deep Learning course project at Vizja University.
 
@@ -112,6 +113,8 @@ uv run pytest
 uv run streamlit run webapp/streamlit_app.py
 # 6. (maintainer) upload the models to the Hugging Face Hub for the cloud app
 uv run python scripts/upload_models.py
+# 7. Rebuild the poster from the reports (needs Chrome or Edge for the PDF)
+uv run --with segno python poster/build_poster.py
 ```
 
 The app checks the input first: the description is required (at least 20 words), very long
@@ -137,6 +140,7 @@ webapp/           Streamlit app, its examples and its CPU-only requirements for 
 tests/            unit tests
 reports/          metrics, error analysis and figures
 deploy/           model card for the Hugging Face Hub
+poster/           one-page poster, its build script and the app screenshot it uses
 data/             raw and processed data (not committed)
 models/           trained models (not committed; on the Hugging Face Hub)
 ```
