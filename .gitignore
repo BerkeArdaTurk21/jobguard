@@ -19,3 +19,8 @@ runs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Poster submission copy carries the student number
+poster/jobguard_poster_submission.pdf
+poster/_submission.html
+poster/jobguard_poster.html
