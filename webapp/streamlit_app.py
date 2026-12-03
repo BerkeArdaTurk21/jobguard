@@ -43,6 +43,11 @@ from jobguard.predict import Predictor  # noqa: E402
 from jobguard.transformer import MAX_LEN  # noqa: E402
 
 MODEL_REPO = os.environ.get("JOBGUARD_MODEL_REPO", "1Mood/jobguard-models")
+# Pinned Hub commit: models and thresholds.json always come from the same upload, the one
+# behind the numbers in the README. Change it only after uploading new models on purpose.
+MODEL_REVISION = os.environ.get(
+    "JOBGUARD_MODEL_REVISION", "4c8e02ed1ee5f83eeff223e56e7c6d210579c1a6"
+)
 EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encoding="utf-8"))
 GITHUB = "https://github.com/BerkeArdaTurk21/jobguard"
 
@@ -103,7 +108,7 @@ def models_dir() -> Path:
         return local
     from huggingface_hub import snapshot_download
 
-    return Path(snapshot_download(MODEL_REPO))
+    return Path(snapshot_download(MODEL_REPO, revision=MODEL_REVISION))
 
 
 @st.cache_resource(show_spinner=False)

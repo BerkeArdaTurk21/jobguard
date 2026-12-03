@@ -1,0 +1,79 @@
+{
+  "n_resamples": 2000,
+  "resampled_by": "group",
+  "seed": 42,
+  "validation": {
+    "tfidf_logreg": {
+      "pr_auc": 0.6757,
+      "ci95": [
+        0.4746,
+        0.8662
+      ]
+    },
+    "distilbert": {
+      "pr_auc": 0.7128,
+      "ci95": [
+        0.5175,
+        0.8978
+      ]
+    },
+    "average": {
+      "pr_auc": 0.7436,
+      "ci95": [
+        0.5674,
+        0.9094
+      ]
+    },
+    "average_minus_tfidf_logreg": {
+      "ci95": [
+        -0.001,
+        0.1718
+      ],
+      "share_above_zero": 0.9705
+    },
+    "average_minus_distilbert": {
+      "ci95": [
+        -0.018,
+        0.082
+      ],
+      "share_above_zero": 0.8855
+    }
+  },
+  "test": {
+    "tfidf_logreg": {
+      "pr_auc": 0.5947,
+      "ci95": [
+        0.4417,
+        0.7166
+      ]
+    },
+    "distilbert": {
+      "pr_auc": 0.6036,
+      "ci95": [
+        0.4674,
+        0.7292
+      ]
+    },
+    "average": {
+      "pr_auc": 0.6301,
+      "ci95": [
+        0.4756,
+        0.7569
+      ]
+    },
+    "average_minus_tfidf_logreg": {
+      "ci95": [
+        -0.0194,
+        0.1128
+      ],
+      "share_above_zero": 0.9105
+    },
+    "average_minus_distilbert": {
+      "ci95": [
+        -0.0631,
+        0.0915
+      ],
+      "share_above_zero": 0.7505
+    }
+  }
+}

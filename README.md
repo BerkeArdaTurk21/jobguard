@@ -48,8 +48,22 @@ validation thresholds:
 - Precision in the high-risk zone is 0.75 (target: 0.80); 49% of fakes land there.
 - 13.5% of postings are "not sure".
 
-The drop from validation to test is expected: everything was tuned on validation, and the
-group split keeps near-copies of test postings out of training.
+**How sure are these numbers?** Each set has only about 100 fake postings, so one number per
+set is noisy. A group bootstrap (2,000 resamples, `scripts/bootstrap_ci.py`, saved scores
+only, nothing chosen) gives these 95% intervals ([reports/bootstrap_ci.md](reports/bootstrap_ci.md)):
+
+| PR-AUC, average of both | Value | 95% interval |
+|---|---|---|
+| Validation | 0.744 | 0.567 – 0.909 |
+| Test | 0.630 | 0.476 – 0.757 |
+
+- The two intervals overlap widely, so the drop from validation to test may be partly noise.
+  Likely reasons for a real part of it: the scorer and thresholds were picked on validation,
+  and the group split keeps near-copies of test postings out of training.
+- The average beats TF-IDF in 91% of test resamples and DistilBERT in 75%. It is the safer
+  choice, but its advantage is not proven on a set this small.
+- For the same reason the threshold targets (precision 0.80, recall 85%) can move by a few
+  points on new data: each threshold sits on a single posting's score.
 
 ## Error analysis
 
@@ -90,6 +104,7 @@ uv run python scripts/choose_thresholds.py
 # 3. Error analysis on validation, then the one-time test evaluation and the CV matching pool
 uv run python scripts/error_analysis.py
 uv run python scripts/evaluate_test.py
+uv run python scripts/bootstrap_ci.py
 uv run python scripts/build_cv_index.py
 # 4. Run the tests
 uv run pytest
@@ -103,13 +118,21 @@ The app checks the input first: the description is required (at least 20 words),
 fields are refused, and text that does not look like English is refused because the models
 were trained on English postings only. Nothing you paste is stored.
 
-The test-set evaluation step will be added next.
+**Exact numbers vs. retraining.** The numbers above come from the published model files
+(Hugging Face commit `4c8e02e`, which the app pins). Seeds are fixed, but DistilBERT trains on a
+GPU in bfloat16, which is not bit-for-bit deterministic: retraining gives close but not identical
+scores, and the thresholds, which sit on single postings' scores, can shift slightly. The test
+step refuses a second run, so use the published models to reproduce the test table.
+
+**Environments.** Training uses the exact versions in `uv.lock` (CUDA PyTorch). The cloud app
+uses `webapp/requirements.txt` (CPU PyTorch) with the same versions of scikit-learn, NumPy,
+pandas and Transformers, so the pickled baseline loads the same way.
 
 ## Project structure
 
 ```
 src/jobguard/     library code (data preparation, models, thresholds, explanation, app helpers)
-scripts/          command-line entry points (prepare, train, thresholds, error analysis, upload)
+scripts/          command-line entry points (prepare, train, thresholds, error analysis, test, intervals, upload)
 webapp/           Streamlit app, its examples and its CPU-only requirements for the cloud
 tests/            unit tests
 reports/          metrics, error analysis and figures
