@@ -158,7 +158,7 @@ def posting_tab(predictor: Predictor) -> None:
     with right:
         if not submitted:
             st.info(
-                "Paste a posting on the left and press **Check posting**. You get a risk zone, "
+                "Paste a posting into the form and press **Check posting**. You get a risk zone, "
                 "the sentences that raised the risk, and notes on missing fields."
             )
             return
