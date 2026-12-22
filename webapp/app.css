@@ -172,7 +172,8 @@ ol.jg-method {margin: 20px 0 0 0 !important; padding: 0 !important; list-style: 
   .stTabs [data-testid="stTab"] p {font-size: 16px;}
   [data-testid="stForm"], .st-key-cv_input, .jg-sheet, .jg-verdict {padding: 20px 16px;}
   .jg-line {grid-template-columns: 1fr 56px; column-gap: 8px;}
-  .jg-line .jg-figure, .jg-line:has(mark) .jg-figure {font-size: 15px;}
+  .jg-line .jg-figure, .jg-line:has(.jg-up) .jg-figure, .jg-line:has(.jg-down) .jg-figure
+    {font-size: 15px;}
   .jg-line p {font-size: 17px;} .jg-field-title .jg-line p {font-size: 24px;}
   .jg-notes {padding: 0 16px;}
   .jg-match {grid-template-columns: 1fr 76px; gap: 12px; padding: 18px 16px;}

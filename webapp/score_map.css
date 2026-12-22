@@ -44,7 +44,7 @@ input:focus-visible ~ .cut .grip {outline: 3px solid #1E4CC9; outline-offset: 2p
 
 @media (max-width: 640px) {
   .finding {font-size: 18px;}
-  .zones {font-size: 13px;} .zones b {font-size: 15px;}
+  .zones {font-size: 13px;} .zones b {font-size: 14px; letter-spacing: -.02em;}
 }
 @media (prefers-reduced-motion: reduce) {
   .pin, .grip {transition: none;}
