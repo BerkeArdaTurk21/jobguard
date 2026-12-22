@@ -1,11 +1,13 @@
 """Tests for the app's input checks and display helpers (no model needed)."""
 
+import json
+
+from jobguard import config
 from jobguard.app_logic import (
     MAX_FIELD_CHARS,
+    finding_text,
     highlighted_posting,
     notices,
-    reasons_html,
-    risk_bar_html,
     validate,
     verdict_html,
     zone_badge_html,
@@ -76,33 +78,33 @@ def test_highlighted_posting_escapes_html():
     assert "<script>" not in page and "&lt;script&gt;" in page
 
 
-def test_risk_bar_marker_and_zone_widths():
-    bar = risk_bar_html(0.5, low=0.1, high=0.4)
-    assert "left:50.0%" in bar
-    assert "width:10.0%" in bar and "width:30.0%" in bar and "width:60.0%" in bar
-
-
 def test_zone_badge_uses_zone_name():
-    assert "High risk · 0.90" in zone_badge_html(0.9, 0.1, 0.4)
-    assert "jg-low_risk" in zone_badge_html(0.05, 0.1, 0.4)
+    high, low = zone_badge_html(0.9, 0.1, 0.4), zone_badge_html(0.05, 0.1, 0.4)
+    assert "High risk" in high and "0.90" in high and "jg-high_risk" in high
+    assert "jg-low_risk" in low
 
 
-def test_reasons_html_without_strong_sentences():
-    text = reasons_html([{"field": "title", "sentence": "Clerk job", "risk_drop": 0.001}])
-    assert "No single sentence" in text
-
-
-def test_reasons_html_escapes_user_text_and_lists_top_sentences():
+def test_highlighted_posting_shows_a_signed_figure_for_every_checked_line():
+    fields = {"description": "Pay the fee first today. We are a registered company. Call us."}
     reasons = [
-        {"field": "description", "sentence": "<b>Pay</b> a `fee` *now*", "risk_drop": 0.25},
-        {"field": "title", "sentence": "Data entry", "risk_drop": 0.04},
-        {"field": "benefits", "sentence": "Free lunch", "risk_drop": 0.002},
+        {"field": "description", "sentence": "Pay the fee first today.", "risk_drop": 0.25},
+        {"field": "description", "sentence": "We are a registered company.", "risk_drop": -0.004},
     ]
-    page = reasons_html(reasons)
-    assert "<b>Pay</b>" not in page and "&lt;b&gt;Pay&lt;/b&gt;" in page
-    assert "`fee` *now*" in page  # shown as typed, not turned into code or italics
-    assert page.count("<li>") == 2  # the 0.002 sentence is below the shown minimum
-    assert 'raises the risk by <span class="jg-num">0.250</span>' in page
+    page = highlighted_posting(fields, reasons)
+    assert ">+0.250</span>" in page
+    assert ">−0.004</span>" in page and page.count("<mark") == 1  # too small to be marked
+    assert '<span class="jg-figure"></span>' in page  # "Call us." was not checked
+
+
+def test_highlighted_posting_names_empty_fields():
+    page = highlighted_posting({"title": "Driver"}, [])
+    assert page.count("Left empty in this posting") == 4
+
+
+def test_finding_text_counts_marked_lines():
+    assert "No single line" in finding_text([{"risk_drop": 0.001}])
+    reasons = [{"risk_drop": 0.2}, {"risk_drop": 0.05}, {"risk_drop": -0.03}]
+    assert finding_text(reasons) == "2 lines pushed the score up and 1 line pulled it down."
 
 
 def test_highlighted_posting_marks_risk_lowering_sentence_in_words():
@@ -114,9 +116,22 @@ def test_highlighted_posting_marks_risk_lowering_sentence_in_words():
     assert 'class="jg-down" title="lowers the risk by 0.050"' in page
 
 
-def test_verdict_html_shows_zone_and_score():
+def test_verdict_html_shows_zone_score_and_track_record():
     result = {"zone": "high_risk", "score": 0.91, "thresholds": {"low": 0.12, "high": 0.44}}
-    card = verdict_html(result)
+    card = verdict_html(result, {"high_risk": {"postings": 68, "fakes": 51}})
     assert "High risk" in card and "0.91" in card and "jg-high_risk" in card
     assert "not a verdict" in card  # the limit is on every result, not only in the docs
-    assert "left:91.0%" in card  # the risk scale sits inside the card
+    assert "68 test postings" in card and "51 were fake" in card
+
+
+def test_score_map_matches_the_test_report():
+    reports = config.PROJECT_ROOT / "reports"
+    scores = json.loads((reports / "score_map.json").read_text(encoding="utf-8"))
+    report = json.loads((reports / "test_results.json").read_text(encoding="utf-8"))
+    high = report["thresholds_from_validation"]["high"]
+    assert len(scores["real"]) + len(scores["fake"]) == report["n"]
+    assert len(scores["fake"]) == report["n_fake"]
+    caught = sum(s >= high for s in scores["fake"])
+    wrong = sum(s >= high for s in scores["real"])
+    assert caught == report["zones"]["high_risk"]["fakes"]
+    assert caught + wrong == report["zones"]["high_risk"]["postings"]

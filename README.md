@@ -7,6 +7,8 @@ Detecting fake job postings with a fine-tuned transformer.
 Models: [huggingface.co/1Mood/jobguard-models](https://huggingface.co/1Mood/jobguard-models).
 Poster: [poster/jobguard_poster.pdf](poster/jobguard_poster.pdf) (one page, A3).
 
+![JobGuard: the 2,345 test postings as dots on the risk scale, with a cut-off line to drag](design/app_home.png)
+
 > A Deep Learning course project at Vizja University.
 
 ## What it does
@@ -106,6 +108,7 @@ uv run python scripts/choose_thresholds.py
 uv run python scripts/error_analysis.py
 uv run python scripts/evaluate_test.py
 uv run python scripts/bootstrap_ci.py
+uv run python scripts/export_score_map.py   # the dots of the score map in the app
 uv run python scripts/build_cv_index.py
 # 4. Run the tests
 uv run pytest
@@ -135,8 +138,8 @@ pandas and Transformers, so the pickled baseline loads the same way.
 
 ```
 src/jobguard/     library code (data preparation, models, thresholds, explanation, app helpers)
-scripts/          command-line entry points (prepare, train, thresholds, error analysis, test, intervals, upload)
-webapp/           Streamlit app, its examples and its CPU-only requirements for the cloud
+scripts/          command-line entry points (prepare, train, thresholds, error analysis, test, intervals, score map, upload)
+webapp/           Streamlit app, its styles, score map, examples and CPU-only requirements for the cloud
 tests/            unit tests
 reports/          metrics, error analysis and figures
 deploy/           model card for the Hugging Face Hub

@@ -98,103 +98,101 @@ def notices(fields: dict[str, object], n_tokens: int, max_tokens: int) -> list[s
     return notes
 
 
-def verdict_html(result: dict) -> str:
-    """Result card: zone, advice, the score as the lead figure and the risk scale under it."""
+def verdict_html(result: dict, zones: dict | None = None) -> str:
+    """Result block: the score as the lead figure, the zone, advice and the zone's track record.
+
+    `zones` is the "zones" part of reports/test_results.json: how many test postings fell in
+    each zone and how many of them were fake.
+    """
     title, advice = ZONE_TEXT[result["zone"]]
-    score = result["score"]
     low, high = result["thresholds"]["low"], result["thresholds"]["high"]
+    record = ""
+    if zones:
+        zone_counts = zones[result["zone"]]
+        record = (
+            f'<p class="jg-record">Of the {zone_counts["postings"]:,} test postings that landed '
+            f"in this zone, <b>{zone_counts['fakes']} were fake</b>.</p>"
+        )
     return (
-        f'<section class="jg-card jg-{result["zone"]}" id="jg-result" aria-label="Result">'
-        '<div class="jg-card-head"><div>'
-        f'<div class="jg-zone">{title}</div>'
-        f'<p class="jg-advice">{advice}</p></div>'
-        f'<div class="jg-score"><span class="jg-score-value">{score:.2f}</span>'
-        '<span class="jg-score-label">risk score, 0 to 1</span></div></div>'
-        f"{risk_bar_html(score, low, high)}"
-        f'<p class="jg-small">Low risk below {low:.2f}, high risk from {high:.2f} (thresholds '
-        "chosen on validation data). An estimate to help you check, not a verdict.</p>"
-        "</section>"
-    )
-
-
-def risk_bar_html(score: float, low: float, high: float) -> str:
-    """Horizontal scale from 0 to 1 with the three zones, the two thresholds and the score."""
-    position = min(max(score, 0.0), 1.0) * 100
-    ticks = "".join(
-        f'<span class="jg-tick" style="left:{value * 100:.1f}%">{text}</span>'
-        for value, text in ((0.0, "0"), (low, f"{low:.2f}"), (high, f"{high:.2f}"), (1.0, "1"))
-    )
-    return (
-        f'<div class="jg-bar" role="img" aria-label="Risk score {score:.2f} on a scale from 0 '
-        f'to 1. Low risk below {low:.2f}, high risk from {high:.2f}.">'
-        f'<div class="jg-seg jg-seg-low" style="width:{low * 100:.1f}%"></div>'
-        f'<div class="jg-seg jg-seg-mid" style="width:{(high - low) * 100:.1f}%"></div>'
-        f'<div class="jg-seg jg-seg-high" style="width:{(1 - high) * 100:.1f}%"></div>'
-        f'<div class="jg-marker" style="left:{position:.1f}%"></div>'
-        "</div>"
-        f'<div class="jg-ticks" aria-hidden="true">{ticks}</div>'
+        f'<section class="jg-verdict jg-{result["zone"]}" id="jg-result" aria-label="Result">'
+        f'<div class="jg-score"><span class="jg-score-value">{result["score"]:.2f}</span>'
+        '<span class="jg-score-label">risk score, 0 to 1</span></div>'
+        f'<div class="jg-says"><h2 class="jg-zone">{title}</h2>'
+        f'<p class="jg-advice">{advice}</p>{record}</div>'
+        f'<p class="jg-small">Low risk is below {low:.2f}, high risk from {high:.2f}. The score '
+        "is an estimate to help you check, not a verdict.</p></section>"
     )
 
 
 def zone_badge_html(score: float, low: float, high: float) -> str:
-    """Small coloured label with the zone and score, for lists of postings."""
+    """Score and zone in the zone's colour, for lists of postings."""
     name = zone(score, low, high)
-    return f'<span class="jg-badge jg-{name}">{ZONE_TEXT[name][0]} · {score:.2f}</span>'
+    return (
+        f'<div class="jg-badge jg-{name}"><span class="jg-badge-score">{score:.2f}</span>'
+        f'<span class="jg-badge-zone">{ZONE_TEXT[name][0]}</span></div>'
+    )
+
+
+def _signed(value: float) -> str:
+    """+0.021, −0.015 (a real minus sign) or 0.000."""
+    if abs(value) < 0.0005:
+        return "0.000"
+    return f"{'+' if value > 0 else '−'}{abs(value):.3f}"
 
 
 def highlighted_posting(fields: dict[str, object], reasons: list[dict]) -> str:
-    """The posting as HTML, field by field, with the explanation's sentences marked.
+    """The posting line by line, with the explanation's sentences marked and measured.
 
-    A sentence whose removal lowers the risk is marked red ("raises risk"), the opposite
-    green ("lowers risk"); small effects stay unmarked. All user text is HTML-escaped.
+    A sentence whose removal lowers the risk is marked "jg-up" (it raised the risk), the
+    opposite "jg-down"; small effects stay unmarked but keep their figure in the margin.
+    Each row carries --w (mark thickness, by effect size) and --i (drawing order) for the CSS.
+    All user text is HTML-escaped.
     """
     drop = {(r["field"], r["sentence"]): r["risk_drop"] for r in reasons}
     blocks = []
+    marked = 0
     for name in config.TEXT_FIELDS:
         text = clean_field(fields.get(name))
+        label = f'<h4 class="jg-label">{FIELD_LABELS[name]}</h4>'
         if not text:
+            blocks.append(
+                f'<div class="jg-field jg-field-empty">{label}'
+                "<p>Left empty in this posting</p></div>"
+            )
             continue
-        parts = []
+        rows = []
         # Same split as the explanation, but short pieces are kept so nothing disappears.
         for sentence in SENTENCE_END.split(text):
             sentence = sentence.strip()
             if not sentence:
                 continue
-            value = drop.get((name, sentence), 0.0)
-            safe = html.escape(sentence)
-            if value >= MIN_SHOWN_DROP:
-                tip = f"raises the risk by {value:.3f}"
-                parts.append(f'<mark class="jg-up" title="{tip}">{safe}</mark>')
-            elif value <= -MIN_SHOWN_DROP:
-                tip = f"lowers the risk by {-value:.3f}"
-                parts.append(f'<mark class="jg-down" title="{tip}">{safe}</mark>')
-            else:
-                parts.append(safe)
-        blocks.append(
-            f'<div class="jg-field"><div class="jg-label">{FIELD_LABELS[name]}</div>'
-            f"<p>{' '.join(parts)}</p></div>"
-        )
+            value = drop.get((name, sentence))
+            line, style = html.escape(sentence), ""
+            if value is not None and abs(value) >= MIN_SHOWN_DROP:
+                kind, verb = ("jg-up", "raises") if value > 0 else ("jg-down", "lowers")
+                tip = f"{verb} the risk by {abs(value):.3f}"
+                line = f'<mark class="{kind}" title="{tip}">{line}</mark>'
+                width = min(3 + abs(value) * 40, 8)
+                style = f' style="--w:{width:.1f}px;--i:{marked}"'
+                marked += 1
+            figure = "" if value is None else _signed(value)
+            rows.append(
+                f'<div class="jg-line"{style}><p>{line}</p>'
+                f'<span class="jg-figure">{figure}</span></div>'
+            )
+        blocks.append(f'<div class="jg-field jg-field-{name}">{label}{"".join(rows)}</div>')
     return "".join(blocks)
 
 
-def reasons_html(reasons: list[dict], top: int = 5) -> str:
-    """Top sentences that raised the risk, as an HTML list. All user text is HTML-escaped."""
-    shown = [r for r in reasons if r["risk_drop"] >= MIN_SHOWN_DROP][:top]
-    if not shown:
-        return (
-            '<p class="jg-reasons-none">No single sentence changed the risk much. The score '
-            "comes from the posting as a whole.</p>"
-        )
-    items = []
-    for r in shown:
-        sentence = r["sentence"] if len(r["sentence"]) <= 160 else r["sentence"][:157] + "..."
-        items.append(
-            f'<li><span class="jg-reason-text">{html.escape(sentence)}</span>'
-            f'<span class="jg-reason-meta">{FIELD_LABELS[r["field"]]} · raises the risk by '
-            f'<span class="jg-num">{r["risk_drop"]:.3f}</span></span></li>'
-        )
-    return (
-        '<div class="jg-reasons"><div class="jg-section-title">Sentences that raised the risk '
-        'most</div><p class="jg-small">How much lower the score gets when the sentence is '
-        f'removed.</p><ol class="jg-reason-list">{"".join(items)}</ol></div>'
-    )
+def finding_text(reasons: list[dict]) -> str:
+    """One sentence that sums up the marks on the posting."""
+    up = sum(r["risk_drop"] >= MIN_SHOWN_DROP for r in reasons)
+    down = sum(r["risk_drop"] <= -MIN_SHOWN_DROP for r in reasons)
+    if not up and not down:
+        return "No single line moved the score much. It comes from the posting as a whole."
+    parts = []
+    if up:
+        parts.append(f"{up} {'line' if up == 1 else 'lines'} pushed the score up")
+    if down:
+        parts.append(f"{down} {'line' if down == 1 else 'lines'} pulled it down")
+    return " and ".join(parts) + "."
